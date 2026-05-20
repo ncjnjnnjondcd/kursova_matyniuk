@@ -1,0 +1,98 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}Видалення страви{% endblock %}
+{% block page_title %}Видалення страви{% endblock %}
+
+{% block content %}
+<div class="confirm-delete-card">
+    <div class="confirm-delete-icon">
+        <i class="fa-solid fa-bowl-food"></i>
+    </div>
+    <h2 style="font-size:20px; font-weight:800; margin-bottom: 10px;">Видалити страву?</h2>
+    <p style="color: var(--color-text-muted); margin-bottom: 24px;">
+        Ви збираєтесь видалити страву <strong style="color: var(--color-text);">«{{ dish.name }}»</strong>
+        (ціна: <strong style="color: var(--color-success);">{{ dish.price }} ₴</strong>).
+        Це незворотня дія.
+    </p>
+
+    <form method="post" id="delete-dish-form">
+        {% csrf_token %}
+
+        <!-- PASSWORD FIELD -->
+        <div class="form-group" style="margin-bottom: 20px;">
+            <label class="form-label" for="id_delete_password" style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-lock" style="color: var(--color-accent);"></i>
+                Пароль підтвердження
+            </label>
+            <div style="position: relative; max-width: 280px;">
+                <input
+                    type="password"
+                    id="id_delete_password"
+                    name="delete_password"
+                    class="form-control"
+                    placeholder="Введіть пароль"
+                    autocomplete="off"
+                    style="
+                        padding-right: 42px;
+                        {% if password_error %}
+                        border-color: var(--color-error) !important;
+                        box-shadow: 0 0 0 3px rgba(239,68,68,0.15) !important;
+                        {% endif %}
+                    "
+                >
+                <!-- Toggle visibility button -->
+                <button
+                    type="button"
+                    id="toggle-password-btn"
+                    onclick="togglePasswordVisibility()"
+                    style="
+                        position: absolute; right: 10px; top: 50%;
+                        transform: translateY(-50%);
+                        background: none; border: none; cursor: pointer;
+                        color: var(--color-text-muted); font-size: 14px;
+                        padding: 2px;
+                    "
+                    title="Показати/приховати пароль"
+                >
+                    <i class="fa-regular fa-eye" id="eye-icon"></i>
+                </button>
+            </div>
+
+            {% if password_error %}
+            <div style="display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--color-error); font-size: 13px; font-weight: 600;">
+                <i class="fa-solid fa-circle-xmark"></i>
+                Невірний пароль. Видалення скасовано.
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-danger" id="btn-confirm-delete-dish">
+                <i class="fa-solid fa-trash"></i> Видалити
+            </button>
+            <a href="{% url 'dish_list' %}" class="btn btn-secondary" id="btn-cancel-delete-dish">
+                <i class="fa-solid fa-arrow-left"></i> Скасувати
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+function togglePasswordVisibility() {
+    const input = document.getElementById('id_delete_password');
+    const icon  = document.getElementById('eye-icon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+
+// Auto-focus the password field on page load
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('id_delete_password').focus();
+});
+</script>
+{% endblock %}

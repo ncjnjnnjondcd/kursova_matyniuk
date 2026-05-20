@@ -1,0 +1,135 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}{{ action }}{% endblock %}
+{% block page_title %}{{ action }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>{{ action }}</h1>
+        <p>{% if dish %}Редагування страви «{{ dish.name }}»{% else %}Заповніть форму для додавання нової страви{% endif %}</p>
+    </div>
+    <a href="{% url 'dish_list' %}" class="btn btn-secondary" id="btn-back-to-dish-list">
+        <i class="fa-solid fa-arrow-left"></i> До списку
+    </a>
+</div>
+
+<div class="form-card" style="max-width: 760px;">
+    <form method="post" id="dish-form">
+        {% csrf_token %}
+
+        <!-- NON-FIELD ERRORS -->
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom: 18px;">
+            <i class="fa-solid fa-circle-xmark"></i>
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label class="form-label" for="{{ form.name.id_for_label }}">Назва страви</label>
+            {{ form.name }}
+            {% if form.name.errors %}<div class="form-error">{{ form.name.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+                <label class="form-label" for="{{ form.price.id_for_label }}">Ціна (₴)</label>
+                {{ form.price }}
+                {% if form.price.errors %}<div class="form-error">{{ form.price.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.prep_time.id_for_label }}">Час приготування (хв)</label>
+                {{ form.prep_time }}
+                {% if form.prep_time.errors %}<div class="form-error">{{ form.prep_time.errors.0 }}</div>{% endif %}
+            </div>
+        </div>
+
+        <!-- INGREDIENTS FORMSET -->
+        <div class="form-section-title">
+            <i class="fa-solid fa-leaf"></i> Інгредієнти
+        </div>
+
+        {{ formset.management_form }}
+
+        <div class="formset-container" id="ingredient-formset">
+            {% for f in formset %}
+            <div class="formset-row {% if f.DELETE.value %}marked-delete{% endif %}">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Інгредієнт</label>
+                    {{ f.ingredient }}
+                    {% if f.ingredient.errors %}<div class="form-error">{{ f.ingredient.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Кількість</label>
+                    {{ f.amount }}
+                    {% if f.amount.errors %}<div class="form-error">{{ f.amount.errors.0 }}</div>{% endif %}
+                </div>
+                <div>
+                    <label class="form-label">&nbsp;</label>
+                    {% if f.DELETE %}
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="hidden-delete">{{ f.DELETE }}</span>
+                        <button type="button" class="delete-row-btn"
+                            onclick="toggleDeleteRow(this)"
+                            title="Видалити рядок">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <button type="button" class="btn btn-secondary" onclick="addIngredientRow()" id="btn-add-ingredient-row">
+            <i class="fa-solid fa-plus"></i> Додати інгредієнт
+        </button>
+
+        <div style="display: flex; gap: 10px; margin-top: 28px; border-top: 1px solid var(--color-border); padding-top: 20px;">
+            <button type="submit" class="btn btn-primary" id="btn-save-dish">
+                <i class="fa-solid fa-floppy-disk"></i> Зберегти страву
+            </button>
+            <a href="{% url 'dish_list' %}" class="btn btn-secondary" id="btn-cancel-dish">Скасувати</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleDeleteRow(btn) {
+    const row = btn.closest('.formset-row');
+    const checkbox = row.querySelector('input[type="checkbox"]');
+    if (checkbox) {
+        checkbox.checked = !checkbox.checked;
+        row.classList.toggle('marked-delete', checkbox.checked);
+    }
+}
+
+function addIngredientRow() {
+    const prefix = 'dish_ingredients';
+    const totalForms = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+    if (!totalForms) { console.error('TOTAL_FORMS not found for prefix:', prefix); return; }
+    const formCount = parseInt(totalForms.value);
+    const container = document.getElementById('ingredient-formset');
+    const rows = container.querySelectorAll('.formset-row');
+    const lastRow = rows[rows.length - 1];
+    if (!lastRow) return;
+    const newRow = lastRow.cloneNode(true);
+    newRow.querySelectorAll('input, select').forEach(el => {
+        el.name = el.name.replace(/-(\d+)-/, `-${formCount}-`);
+        el.id = el.id.replace(/-(\d+)-/, `-${formCount}-`);
+        if (el.type === 'checkbox') { el.checked = false; }
+        else if (el.type === 'number') { el.value = 1; }
+        else if (el.tagName === 'SELECT') { el.selectedIndex = 0; }
+        else { el.value = ''; }
+    });
+    newRow.querySelectorAll('label').forEach(el => {
+        if (el.htmlFor) el.htmlFor = el.htmlFor.replace(/-(\d+)-/, `-${formCount}-`);
+    });
+    newRow.classList.remove('marked-delete');
+    container.appendChild(newRow);
+    totalForms.value = formCount + 1;
+}
+</script>
+{% endblock %}

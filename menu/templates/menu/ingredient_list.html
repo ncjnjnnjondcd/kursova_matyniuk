@@ -1,0 +1,103 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}Інгредієнти{% endblock %}
+{% block page_title %}Інгредієнти{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'ingredient_add' %}" class="btn btn-primary" id="btn-add-ingredient">
+    <i class="fa-solid fa-plus"></i> Додати
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Інгредієнти</h1>
+        <p>Управління усіма інгредієнтами ресторану</p>
+    </div>
+    <div style="display:flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <!-- Search -->
+        <form method="get" action="" id="search-form-ingredients">
+            <div class="search-wrapper">
+                <input type="text" name="q" value="{{ q }}" class="search-input" placeholder="🔍 Пошук інгредієнту..." id="ingredient-search-input">
+                <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+        </form>
+        <a href="{% url 'ingredient_add' %}" class="btn btn-primary" id="btn-ingredient-add-top">
+            <i class="fa-solid fa-plus"></i> Додати
+        </a>
+    </div>
+</div>
+
+{% if q %}
+<div style="margin-bottom: 16px;">
+    <span class="text-muted">Результати пошуку для: </span>
+    <span class="highlight">{{ q }}</span>
+    <a href="{% url 'ingredient_list' %}" class="btn btn-secondary btn-sm" style="margin-left: 8px;">
+        <i class="fa-solid fa-xmark"></i> Очистити
+    </a>
+</div>
+{% endif %}
+
+{% if ingredients %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Назва</th>
+                <th>Одиниця виміру</th>
+                <th>Використовується у стравах</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ingredient in ingredients %}
+            <tr id="ingredient-row-{{ ingredient.pk }}">
+                <td class="text-muted">{{ forloop.counter }}</td>
+                <td>
+                    <strong>{{ ingredient.name }}</strong>
+                </td>
+                <td>
+                    <span class="badge badge-orange">{{ ingredient.get_unit_display }}</span>
+                </td>
+                <td>
+                    {% with count=ingredient.dish_set.count %}
+                    {% if count > 0 %}
+                    <span class="badge badge-blue">
+                        <i class="fa-solid fa-bowl-food"></i> {{ count }} стра{{ count|pluralize:"ва,ви,в" }}
+                    </span>
+                    {% else %}
+                    <span class="badge badge-gray">Не використовується</span>
+                    {% endif %}
+                    {% endwith %}
+                </td>
+                <td>
+                    <div class="actions">
+                        <a href="{% url 'ingredient_edit' ingredient.pk %}" class="btn btn-success btn-sm btn-icon" title="Редагувати" id="btn-edit-ingredient-{{ ingredient.pk }}">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <a href="{% url 'ingredient_delete' ingredient.pk %}" class="btn btn-danger btn-sm btn-icon" title="Видалити" id="btn-delete-ingredient-{{ ingredient.pk }}">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="fa-solid fa-leaf"></i>
+        <p>{% if q %}Нічого не знайдено за запитом «{{ q }}»{% else %}Жодного інгредієнта ще немає{% endif %}</p>
+        {% if not q %}
+        <a href="{% url 'ingredient_add' %}" class="btn btn-primary" id="btn-first-ingredient">
+            <i class="fa-solid fa-plus"></i> Додати перший інгредієнт
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

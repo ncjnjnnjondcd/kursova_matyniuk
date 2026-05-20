@@ -1,0 +1,29 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}Видалення замовлення{% endblock %}
+{% block page_title %}Видалення замовлення{% endblock %}
+
+{% block content %}
+<div class="confirm-delete-card">
+    <div class="confirm-delete-icon">
+        <i class="fa-solid fa-receipt"></i>
+    </div>
+    <h2 style="font-size:20px; font-weight:800; margin-bottom: 10px;">Видалити замовлення?</h2>
+    <p style="color: var(--color-text-muted); margin-bottom: 24px;">
+        Ви збираєтесь видалити замовлення
+        <strong style="color: var(--color-accent);">#{{ order.pk }}</strong>
+        (Стіл {{ order.table_number }}, сума:
+        <strong style="color: var(--color-success);">{{ order.total_price }} ₴</strong>).
+        Цю дію неможливо скасувати.
+    </p>
+    <form method="post" id="delete-order-form">
+        {% csrf_token %}
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-danger" id="btn-confirm-delete-order">
+                <i class="fa-solid fa-trash"></i> Так, видалити
+            </button>
+            <a href="{% url 'order_list' %}" class="btn btn-secondary" id="btn-cancel-delete-order">Скасувати</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Система управління меню та замовленнями ресторану">
+    <title>{% block title %}Ресторан{% endblock %} — RestaurantOS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-utensils"></i>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">Restaurant</span>
+                <span class="brand-sub">OS</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Головна</div>
+            <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" id="nav-dashboard">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Дашборд</span>
+            </a>
+
+            <div class="nav-section-label">Управління</div>
+            <a href="{% url 'ingredient_list' %}" class="nav-item {% if 'ingredient' in request.resolver_match.url_name %}active{% endif %}" id="nav-ingredients">
+                <i class="fa-solid fa-leaf"></i>
+                <span>Інгредієнти</span>
+            </a>
+            <a href="{% url 'dish_list' %}" class="nav-item {% if 'dish' in request.resolver_match.url_name %}active{% endif %}" id="nav-dishes">
+                <i class="fa-solid fa-bowl-food"></i>
+                <span>Страви</span>
+            </a>
+            <a href="{% url 'order_list' %}" class="nav-item {% if 'order' in request.resolver_match.url_name %}active{% endif %}" id="nav-orders">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Замовлення</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-info">
+                <i class="fa-solid fa-circle-dot" style="color: #22c55e;"></i>
+                <span>Система активна</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <button class="sidebar-toggle" id="sidebarToggle" title="Меню">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="topbar-title">{% block page_title %}Дашборд{% endblock %}</div>
+            <div class="topbar-actions">
+                {% block topbar_actions %}{% endblock %}
+            </div>
+        </header>
+
+        <!-- MESSAGES -->
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="alert">
+                <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-xmark{% else %}fa-circle-info{% endif %}"></i>
+                {{ message }}
+                <button class="alert-close" onclick="this.parentElement.remove()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+</div>
+
+<script>
+    // Sidebar toggle
+    const toggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    toggle.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+    });
+
+    // Auto-dismiss alerts
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(a => {
+            a.style.opacity = '0';
+            a.style.transform = 'translateY(-10px)';
+            setTimeout(() => a.remove(), 400);
+        });
+    }, 4000);
+
+    // Formset management
+    function addFormRow(prefix) {
+        const totalForms = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+        const formCount = parseInt(totalForms.value);
+        const formsetContainer = document.getElementById(`${prefix}-formset`);
+        const lastForm = formsetContainer.querySelector('.formset-row:last-child');
+        if (!lastForm) return;
+        const newForm = lastForm.cloneNode(true);
+        newForm.querySelectorAll('input, select').forEach(el => {
+            el.name = el.name.replace(/-(\d+)-/, `-${formCount}-`);
+            el.id = el.id.replace(/-(\d+)-/, `-${formCount}-`);
+            if (el.type !== 'checkbox') el.value = el.type === 'number' ? 1 : '';
+            if (el.type === 'checkbox') el.checked = false;
+        });
+        newForm.querySelectorAll('label').forEach(el => {
+            el.htmlFor = el.htmlFor.replace(/-(\d+)-/, `-${formCount}-`);
+        });
+        formsetContainer.appendChild(newForm);
+        totalForms.value = formCount + 1;
+    }
+</script>
+</body>
+</html>

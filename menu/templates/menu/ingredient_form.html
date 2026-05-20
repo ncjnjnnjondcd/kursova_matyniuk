@@ -1,0 +1,42 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}{{ action }} інгредієнт{% endblock %}
+{% block page_title %}{{ action }} інгредієнт{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>{{ action }} інгредієнт</h1>
+        <p>{% if ingredient %}Редагування: {{ ingredient.name }}{% else %}Заповніть форму для додавання нового інгредієнта{% endif %}</p>
+    </div>
+    <a href="{% url 'ingredient_list' %}" class="btn btn-secondary" id="btn-back-ingredients">
+        <i class="fa-solid fa-arrow-left"></i> Назад до списку
+    </a>
+</div>
+
+<div class="form-card">
+    <form method="post" id="ingredient-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label class="form-label" for="{{ form.name.id_for_label }}">Назва інгредієнта</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+            <div class="form-error">{{ form.name.errors.0 }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="{{ form.unit.id_for_label }}">Одиниця виміру</label>
+            {{ form.unit }}
+            {% if form.unit.errors %}
+            <div class="form-error">{{ form.unit.errors.0 }}</div>
+            {% endif %}
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 24px;">
+            <button type="submit" class="btn btn-primary" id="btn-save-ingredient">
+                <i class="fa-solid fa-floppy-disk"></i> Зберегти
+            </button>
+            <a href="{% url 'ingredient_list' %}" class="btn btn-secondary" id="btn-cancel-ingredient">Скасувати</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

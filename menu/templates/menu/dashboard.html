@@ -1,0 +1,167 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}Дашборд{% endblock %}
+{% block page_title %}Дашборд{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'order_add' %}" class="btn btn-primary" id="btn-new-order">
+    <i class="fa-solid fa-plus"></i> Нове замовлення
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Огляд системи</h1>
+        <p>Ласкаво просимо до RestaurantOS — системи управління рестораном</p>
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+    <div class="stat-card" style="--stat-color: #f97316; --stat-bg: rgba(249,115,22,0.12);">
+        <div class="stat-icon"><i class="fa-solid fa-leaf"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_ingredients }}</div>
+            <div class="stat-label">Інгредієнтів</div>
+        </div>
+    </div>
+    <div class="stat-card" style="--stat-color: #3b82f6; --stat-bg: rgba(59,130,246,0.12);">
+        <div class="stat-icon"><i class="fa-solid fa-bowl-food"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_dishes }}</div>
+            <div class="stat-label">Страв у меню</div>
+        </div>
+    </div>
+    <div class="stat-card" style="--stat-color: #22c55e; --stat-bg: rgba(34,197,94,0.12);">
+        <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_orders }}</div>
+            <div class="stat-label">Замовлень усього</div>
+        </div>
+    </div>
+    <div class="stat-card" style="--stat-color: #eab308; --stat-bg: rgba(234,179,8,0.12);">
+        <div class="stat-icon"><i class="fa-solid fa-fire-burner"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ status_in_progress }}</div>
+            <div class="stat-label">Готується зараз</div>
+        </div>
+    </div>
+</div>
+
+<!-- DASHBOARD GRID -->
+<div class="dashboard-grid">
+
+    <!-- RECENT ORDERS -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Останні замовлення</div>
+            <a href="{% url 'order_list' %}" class="btn btn-secondary btn-sm">Всі</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if recent_orders %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Стіл</th>
+                        <th>Статус</th>
+                        <th>Сума</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><a href="{% url 'order_detail' order.pk %}" style="color: var(--color-accent); font-weight:600;">#{{ order.pk }}</a></td>
+                        <td><i class="fa-solid fa-chair" style="color:var(--color-text-muted); margin-right:5px;"></i>{{ order.table_number }}</td>
+                        <td>
+                            <span class="status-badge status-{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                        <td><strong>{{ order.total_price }} ₴</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-receipt"></i>
+                <p>Немає замовлень</p>
+                <a href="{% url 'order_add' %}" class="btn btn-primary">Створити замовлення</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ORDER STATUS BREAKDOWN -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-chart-pie"></i> Статус замовлень</div>
+        </div>
+        <div class="card-body">
+            {% if total_orders > 0 %}
+            <div class="status-progress-list">
+                <div class="status-progress-item">
+                    <div class="status-progress-header">
+                        <span style="color: var(--color-info);">🔵 Нові</span>
+                        <span>{{ status_new }}</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" style="width: {% widthratio status_new total_orders 100 %}%; background: var(--color-info);"></div>
+                    </div>
+                </div>
+                <div class="status-progress-item">
+                    <div class="status-progress-header">
+                        <span style="color: var(--color-warning);">🟡 Готується</span>
+                        <span>{{ status_in_progress }}</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" style="width: {% widthratio status_in_progress total_orders 100 %}%; background: var(--color-warning);"></div>
+                    </div>
+                </div>
+                <div class="status-progress-item">
+                    <div class="status-progress-header">
+                        <span style="color: var(--color-success);">🟢 Готово</span>
+                        <span>{{ status_ready }}</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" style="width: {% widthratio status_ready total_orders 100 %}%; background: var(--color-success);"></div>
+                    </div>
+                </div>
+                <div class="status-progress-item">
+                    <div class="status-progress-header">
+                        <span style="color: var(--color-text-muted);">⚪ Оплачено</span>
+                        <span>{{ status_paid }}</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" style="width: {% widthratio status_paid total_orders 100 %}%; background: var(--color-text-faint);"></div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-chart-pie"></i>
+                <p>Ще немає даних</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card-header" style="border-top: 1px solid var(--color-border); border-bottom: none; margin-top: 4px;">
+            <div class="card-title"><i class="fa-solid fa-bolt"></i> Швидкі дії</div>
+        </div>
+        <div class="card-body" style="display: flex; flex-direction: column; gap: 10px;">
+            <a href="{% url 'ingredient_add' %}" class="btn btn-secondary" id="btn-add-ingredient">
+                <i class="fa-solid fa-plus"></i> Додати інгредієнт
+            </a>
+            <a href="{% url 'dish_add' %}" class="btn btn-secondary" id="btn-add-dish">
+                <i class="fa-solid fa-plus"></i> Додати страву
+            </a>
+            <a href="{% url 'order_add' %}" class="btn btn-primary" id="btn-new-order-2">
+                <i class="fa-solid fa-plus"></i> Нове замовлення
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

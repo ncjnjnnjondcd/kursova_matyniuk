@@ -1,0 +1,115 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}Замовлення{% endblock %}
+{% block page_title %}Замовлення{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'order_add' %}" class="btn btn-primary" id="btn-new-order-top">
+    <i class="fa-solid fa-plus"></i> Нове замовлення
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Замовлення</h1>
+        <p>Управління замовленнями ресторану</p>
+    </div>
+    <div style="display:flex; gap: 10px; align-items: center;">
+        <form method="get" id="order-search-form">
+            <div class="search-wrapper">
+                <input type="text" name="q" value="{{ q }}" class="search-input" placeholder="🔍 Стіл, статус, страва..." id="order-search-input">
+                <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+        </form>
+        <a href="{% url 'order_add' %}" class="btn btn-primary" id="btn-new-order">
+            <i class="fa-solid fa-plus"></i> Нове
+        </a>
+    </div>
+</div>
+
+{% if q %}
+<div style="margin-bottom: 16px;">
+    <span class="text-muted">Пошук: </span>
+    <span class="highlight">{{ q }}</span>
+    <a href="{% url 'order_list' %}" class="btn btn-secondary btn-sm" style="margin-left: 8px;">
+        <i class="fa-solid fa-xmark"></i> Очистити
+    </a>
+</div>
+{% endif %}
+
+{% if orders %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Стіл</th>
+                <th>Статус</th>
+                <th>Страви</th>
+                <th>Сума</th>
+                <th>Час</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr id="order-row-{{ order.pk }}">
+                <td>
+                    <a href="{% url 'order_detail' order.pk %}" style="color: var(--color-accent); font-weight: 700; text-decoration: none;">
+                        #{{ order.pk }}
+                    </a>
+                </td>
+                <td>
+                    <span style="display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-chair" style="color: var(--color-text-muted);"></i>
+                        <strong>{{ order.table_number }}</strong>
+                    </span>
+                </td>
+                <td>
+                    <span class="status-badge status-{{ order.status }}">
+                        {% if order.status == 'new' %}🔵{% elif order.status == 'in_progress' %}🟡{% elif order.status == 'ready' %}🟢{% else %}⚪{% endif %}
+                        {{ order.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-gray">{{ order.order_dishes.count }} позиц.</span>
+                </td>
+                <td>
+                    <strong style="color: var(--color-success); font-size: 15px;">{{ order.total_price }} ₴</strong>
+                </td>
+                <td class="text-muted" style="font-size: 12px;">
+                    {{ order.created_at|date:"d.m.Y H:i" }}
+                </td>
+                <td>
+                    <div class="actions">
+                        <a href="{% url 'order_detail' order.pk %}" class="btn btn-secondary btn-sm btn-icon" title="Деталі" id="btn-view-order-{{ order.pk }}">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+                        <a href="{% url 'order_edit' order.pk %}" class="btn btn-success btn-sm btn-icon" title="Редагувати" id="btn-edit-order-{{ order.pk }}">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <a href="{% url 'order_delete' order.pk %}" class="btn btn-danger btn-sm btn-icon" title="Видалити" id="btn-delete-order-{{ order.pk }}">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="fa-solid fa-receipt"></i>
+        <p>{% if q %}Замовлення за запитом «{{ q }}» не знайдено{% else %}Замовлень ще немає{% endif %}</p>
+        {% if not q %}
+        <a href="{% url 'order_add' %}" class="btn btn-primary" id="btn-first-order">
+            <i class="fa-solid fa-plus"></i> Створити перше замовлення
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}Видалення інгредієнта{% endblock %}
+{% block page_title %}Видалення інгредієнта{% endblock %}
+
+{% block content %}
+<div class="confirm-delete-card">
+    <div class="confirm-delete-icon">
+        <i class="fa-solid fa-trash"></i>
+    </div>
+    <h2 style="font-size:20px; font-weight:800; margin-bottom: 10px;">Видалити інгредієнт?</h2>
+    <p style="color: var(--color-text-muted); margin-bottom: 20px;">
+        Ви збираєтесь видалити <strong style="color: var(--color-text);">«{{ ingredient.name }}»</strong>.
+        Цю дію неможливо скасувати.
+    </p>
+
+    {% if dishes_using %}
+    <div class="alert alert-error" style="margin-bottom: 20px;">
+        <i class="fa-solid fa-circle-xmark"></i>
+        <div>
+            <strong>Видалення неможливе!</strong><br>
+            Цей інгредієнт використовується у {{ dishes_using.count }} стра{{ dishes_using.count|pluralize:"ві,вах,вах" }}:
+            <ul style="margin-top: 6px; padding-left: 18px;">
+            {% for dish in dishes_using %}
+                <li>{{ dish.name }}</li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <a href="{% url 'ingredient_list' %}" class="btn btn-secondary" id="btn-back-from-delete-ingredient">
+        <i class="fa-solid fa-arrow-left"></i> Повернутись
+    </a>
+    {% else %}
+    <form method="post" id="delete-ingredient-form">
+        {% csrf_token %}
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-danger" id="btn-confirm-delete-ingredient">
+                <i class="fa-solid fa-trash"></i> Так, видалити
+            </button>
+            <a href="{% url 'ingredient_list' %}" class="btn btn-secondary" id="btn-cancel-delete-ingredient">Скасувати</a>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

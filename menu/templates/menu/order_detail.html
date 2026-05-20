@@ -1,0 +1,119 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}Замовлення #{{ order.pk }}{% endblock %}
+{% block page_title %}Замовлення #{{ order.pk }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'order_edit' order.pk %}" class="btn btn-success" id="btn-edit-order-detail">
+    <i class="fa-solid fa-pen"></i> Редагувати
+</a>
+<a href="{% url 'order_delete' order.pk %}" class="btn btn-danger" id="btn-delete-order-detail">
+    <i class="fa-solid fa-trash"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Замовлення #{{ order.pk }}</h1>
+        <p>Стіл {{ order.table_number }} · {{ order.created_at|date:"d.m.Y о H:i" }}</p>
+    </div>
+    <a href="{% url 'order_list' %}" class="btn btn-secondary" id="btn-back-to-orders">
+        <i class="fa-solid fa-arrow-left"></i> До списку
+    </a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+
+    <!-- ORDER META -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-circle-info"></i> Інформація про замовлення</div>
+        </div>
+        <div class="card-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Номер замовлення</span>
+                    <span class="detail-value" style="color: var(--color-accent);">#{{ order.pk }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Номер столу</span>
+                    <span class="detail-value">
+                        <i class="fa-solid fa-chair" style="font-size: 16px;"></i> {{ order.table_number }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Статус</span>
+                    <span class="detail-value" style="font-size: 14px;">
+                        <span class="status-badge status-{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Загальна сума</span>
+                    <span class="detail-value" style="color: var(--color-success);">{{ order.total_price }} ₴</span>
+                </div>
+                <div class="detail-item" style="grid-column: 1 / -1;">
+                    <span class="detail-label">Час замовлення</span>
+                    <span class="detail-value" style="font-size: 14px;">{{ order.created_at|date:"d.m.Y" }} о {{ order.created_at|time:"H:i" }}</span>
+                </div>
+                <div class="detail-item" style="grid-column: 1 / -1;">
+                    <span class="detail-label">Останнє оновлення</span>
+                    <span class="detail-value" style="font-size: 14px;">{{ order.updated_at|date:"d.m.Y" }} о {{ order.updated_at|time:"H:i" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDERED DISHES -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-bowl-food"></i> Замовлені страви</div>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if order.order_dishes.all %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Страва</th>
+                        <th>Кількість</th>
+                        <th>Ціна/шт</th>
+                        <th>Підсумок</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for od in order.order_dishes.all %}
+                    <tr>
+                        <td><strong>{{ od.dish.name }}</strong></td>
+                        <td>
+                            <span class="badge badge-blue">× {{ od.quantity }}</span>
+                        </td>
+                        <td class="text-muted">{{ od.dish.price }} ₴</td>
+                        <td>
+                            <strong style="color: var(--color-success);">{{ od.subtotal }} ₴</strong>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" style="padding: 12px 16px; font-weight: 700; color: var(--color-text-muted); text-align: right;">РАЗОМ:</td>
+                        <td style="padding: 12px 16px;">
+                            <strong style="font-size: 18px; color: var(--color-success);">{{ order.total_price }} ₴</strong>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-bowl-food"></i>
+                <p>Страви не додані</p>
+                <a href="{% url 'order_edit' order.pk %}" class="btn btn-primary btn-sm">Додати страви</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

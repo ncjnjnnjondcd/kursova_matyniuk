@@ -1,0 +1,117 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}Страви{% endblock %}
+{% block page_title %}Страви{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'dish_add' %}" class="btn btn-primary" id="btn-add-dish-top">
+    <i class="fa-solid fa-plus"></i> Додати страву
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Страви в меню</h1>
+        <p>Перелік усіх страв ресторану</p>
+    </div>
+    <div style="display:flex; gap: 10px; align-items: center;">
+        <form method="get" id="dish-search-form">
+            <div class="search-wrapper">
+                <input type="text" name="q" value="{{ q }}" class="search-input" placeholder="🔍 Пошук страви..." id="dish-search-input">
+                <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+        </form>
+        <a href="{% url 'dish_add' %}" class="btn btn-primary" id="btn-add-dish">
+            <i class="fa-solid fa-plus"></i> Додати
+        </a>
+    </div>
+</div>
+
+{% if q %}
+<div style="margin-bottom: 16px;">
+    <span class="text-muted">Пошук: </span>
+    <span class="highlight">{{ q }}</span>
+    <a href="{% url 'dish_list' %}" class="btn btn-secondary btn-sm" style="margin-left: 8px;">
+        <i class="fa-solid fa-xmark"></i> Очистити
+    </a>
+</div>
+{% endif %}
+
+{% if dishes %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Назва страви</th>
+                <th>Ціна</th>
+                <th>Час приготування</th>
+                <th>Інгредієнти</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dish in dishes %}
+            <tr id="dish-row-{{ dish.pk }}">
+                <td class="text-muted">{{ forloop.counter }}</td>
+                <td>
+                    <a href="{% url 'dish_detail' dish.pk %}" style="color: var(--color-accent); font-weight: 600; text-decoration: none;">
+                        {{ dish.name }}
+                    </a>
+                </td>
+                <td>
+                    <strong style="color: var(--color-success);">{{ dish.price }} ₴</strong>
+                </td>
+                <td>
+                    <span class="badge badge-blue">
+                        <i class="fa-regular fa-clock"></i> {{ dish.prep_time }} хв
+                    </span>
+                </td>
+                <td>
+                    <div class="ingredient-chips">
+                        {% for ing in dish.ingredients.all|slice:":3" %}
+                        <span class="ingredient-chip">
+                            <i class="fa-solid fa-circle"></i>{{ ing.name }}
+                        </span>
+                        {% endfor %}
+                        {% if dish.ingredients.count > 3 %}
+                        <span class="ingredient-chip">+{{ dish.ingredients.count|add:"-3" }} більше</span>
+                        {% endif %}
+                        {% if not dish.ingredients.exists %}
+                        <span class="badge badge-gray">Немає інгредієнтів</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a href="{% url 'dish_detail' dish.pk %}" class="btn btn-secondary btn-sm btn-icon" title="Деталі" id="btn-view-dish-{{ dish.pk }}">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+                        <a href="{% url 'dish_edit' dish.pk %}" class="btn btn-success btn-sm btn-icon" title="Редагувати" id="btn-edit-dish-{{ dish.pk }}">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <a href="{% url 'dish_delete' dish.pk %}" class="btn btn-danger btn-sm btn-icon" title="Видалити" id="btn-delete-dish-{{ dish.pk }}">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="fa-solid fa-bowl-food"></i>
+        <p>{% if q %}Страви за запитом «{{ q }}» не знайдено{% else %}Жодної страви ще немає{% endif %}</p>
+        {% if not q %}
+        <a href="{% url 'dish_add' %}" class="btn btn-primary" id="btn-first-dish">
+            <i class="fa-solid fa-plus"></i> Додати першу страву
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'menu/base.html' %}
+
+{% block title %}{{ dish.name }}{% endblock %}
+{% block page_title %}Деталі страви{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'dish_edit' dish.pk %}" class="btn btn-success" id="btn-edit-dish-detail">
+    <i class="fa-solid fa-pen"></i> Редагувати
+</a>
+<a href="{% url 'dish_delete' dish.pk %}" class="btn btn-danger" id="btn-delete-dish-detail">
+    <i class="fa-solid fa-trash"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>{{ dish.name }}</h1>
+        <p>Детальна інформація про страву</p>
+    </div>
+    <a href="{% url 'dish_list' %}" class="btn btn-secondary" id="btn-back-to-dishes">
+        <i class="fa-solid fa-arrow-left"></i> До списку страв
+    </a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <!-- DISH INFO -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-circle-info"></i> Основна інформація</div>
+        </div>
+        <div class="card-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Назва страви</span>
+                    <span class="detail-value">{{ dish.name }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Ціна</span>
+                    <span class="detail-value" style="color: var(--color-success);">{{ dish.price }} ₴</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Час приготування</span>
+                    <span class="detail-value">
+                        <i class="fa-regular fa-clock" style="color: var(--color-accent); font-size: 16px;"></i>
+                        {{ dish.prep_time }} хв
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Кількість інгредієнтів</span>
+                    <span class="detail-value">{{ dish.dish_ingredients.count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INGREDIENTS -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-leaf"></i> Склад страви</div>
+            <a href="{% url 'dish_edit' dish.pk %}" class="btn btn-secondary btn-sm" id="btn-edit-ingredients">
+                <i class="fa-solid fa-pen"></i> Редагувати склад
+            </a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if dish.dish_ingredients.all %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Інгредієнт</th>
+                        <th>Кількість</th>
+                        <th>Од. вим.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for di in dish.dish_ingredients.all %}
+                    <tr>
+                        <td>
+                            <span style="font-weight: 600;">{{ di.ingredient.name }}</span>
+                        </td>
+                        <td>{{ di.amount }}</td>
+                        <td><span class="badge badge-orange">{{ di.ingredient.get_unit_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-leaf"></i>
+                <p>Інгредієнти не додані</p>
+                <a href="{% url 'dish_edit' dish.pk %}" class="btn btn-primary btn-sm">Додати інгредієнти</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
